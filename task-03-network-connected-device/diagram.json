@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "author": "UpStartInterns - Task 03",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": -130, "left": -40, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledWifi", "top": -110, "left": 170, "attrs": { "color": "green" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -40,
+      "left": 160,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    { "type": "wokwi-slide-switch", "id": "swOffline", "top": 120, "left": 170, "attrs": {} }
+  ],
+  "connections": [
+    [ "pot1:VCC", "esp:3V3", "red", [ "v20", "h-20" ] ],
+    [ "pot1:SIG", "esp:D34", "blue", [ "v30", "h-30" ] ],
+    [ "pot1:GND", "esp:GND.1", "black", [ "v40", "h120" ] ],
+    [ "esp:D13", "r1:1", "green", [ "h-20", "v-60" ] ],
+    [ "r1:2", "ledWifi:A", "green", [ "v-10" ] ],
+    [ "ledWifi:C", "esp:GND.2", "black", [ "v90", "h-40" ] ],
+    [ "swOffline:2", "esp:D14", "orange", [ "v10", "h-30" ] ],
+    [ "swOffline:1", "esp:GND.1", "black", [ "v20", "h-10" ] ]
+  ],
+  "dependencies": {}
+}
