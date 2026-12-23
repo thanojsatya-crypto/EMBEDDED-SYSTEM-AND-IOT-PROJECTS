@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "author": "UpStartInterns - Task 02",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledRed", "top": -110, "left": 110, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "rRed",
+      "top": -40,
+      "left": 100,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    { "type": "wokwi-led", "id": "ledGreen", "top": -110, "left": 210, "attrs": { "color": "green" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "rGreen",
+      "top": -40,
+      "left": 200,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": 240, "left": 200, "attrs": {} }
+  ],
+  "connections": [
+    [ "uno:13", "rRed:1", "red", [ "v-15", "h-10" ] ],
+    [ "rRed:2", "ledRed:A", "red", [ "v-10" ] ],
+    [ "ledRed:C", "uno:GND.1", "black", [ "v90", "h-20" ] ],
+    [ "uno:11", "rGreen:1", "green", [ "v-25", "h55" ] ],
+    [ "rGreen:2", "ledGreen:A", "green", [ "v-10" ] ],
+    [ "ledGreen:C", "uno:GND.2", "black", [ "v100", "h-100" ] ],
+    [ "pot1:VCC", "uno:5V", "red", [ "v20", "h-110" ] ],
+    [ "pot1:SIG", "uno:A0", "blue", [ "v30", "h-20" ] ],
+    [ "pot1:GND", "uno:GND.3", "black", [ "v40", "h-110" ] ]
+  ],
+  "dependencies": {}
+}
