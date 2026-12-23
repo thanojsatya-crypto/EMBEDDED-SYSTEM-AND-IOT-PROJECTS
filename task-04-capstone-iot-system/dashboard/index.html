@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT Capstone Dashboard — esp32-node-01</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #ef4444; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .badge { padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: #14532d; color: #86efac; }
+    .badge.alert { background: #7f1d1d; color: #fecaca; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--card); border-radius: 12px; padding: 18px; border: 1px solid #334155; }
+    .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .value { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    button { background: var(--accent); color: #0f172a; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; color: var(--text); }
+    textarea { width: 100%; box-sizing: border-box; background: #0b1120; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 0.85rem; }
+    canvas { width: 100%; height: 200px; background: #0b1120; border-radius: 8px; border: 1px solid #334155; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; }
+    th { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ESP32 IoT Capstone Dashboard</h1>
+        <div class="label">Device: <strong>esp32-node-01</strong> &middot; Alert threshold: 2.50 V</div>
+      </div>
+      <span id="statusBadge" class="badge">NORMAL</span>
+    </header>
+
+    <div class="grid">
+      <div class="card"><div class="label">Latest Voltage</div><div class="value" id="vVal">-- V</div></div>
+      <div class="card"><div class="label">Raw ADC (0–4095)</div><div class="value" id="rawVal">--</div></div>
+      <div class="card"><div class="label">WiFi RSSI</div><div class="value" id="rssiVal">-- dBm</div></div>
+      <div class="card"><div class="label">Packets Received</div><div class="value" id="countVal">0</div></div>
+    </div>
+
+    <div class="controls">
+      <button onclick="toggleSim()" id="simBtn">Start Live Demo Stream</button>
+      <button class="secondary" onclick="ingestManual()">Ingest JSON Below</button>
+      <button class="secondary" onclick="clearLog()">Clear</button>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="label">Voltage History (V)</div>
+      <canvas id="chart" width="900" height="200"></canvas>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="label">Paste JSON Telemetry from Wokwi Serial Monitor</div>
+      <textarea id="jsonInput" rows="2">{"device_id":"esp32-node-01","seq":1,"uptime_ms":3000,"raw":3200,"voltage":2.58,"rssi":-62,"alert":true}</textarea>
+    </div>
+
+    <div class="card">
+      <div class="label">Recent Telemetry</div>
+      <table>
+        <thead><tr><th>Seq</th><th>Uptime (ms)</th><th>Raw</th><th>Voltage</th><th>RSSI</th><th>Alert</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const history = [];
+    let simTimer = null;
+    let demoSeq = 1;
+
+    function pushReading(d) {
+      history.push(d);
+      if (history.length > 30) history.shift();
+      document.getElementById('vVal').textContent = Number(d.voltage).toFixed(2) + ' V';
+      document.getElementById('rawVal').textContent = d.raw;
+      document.getElementById('rssiVal').textContent = d.rssi + ' dBm';
+      document.getElementById('countVal').textContent = history.length;
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = d.alert ? 'ALERT (>= 2.50 V)' : 'NORMAL';
+      badge.className = d.alert ? 'badge alert' : 'badge';
+
+      const tbody = document.getElementById('logBody');
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${d.seq}</td><td>${d.uptime_ms}</td><td>${d.raw}</td><td>${Number(d.voltage).toFixed(2)} V</td><td>${d.rssi}</td><td>${d.alert ? 'YES' : 'NO'}</td>`;
+      tbody.prepend(row);
+      while (tbody.children.length > 8) tbody.removeChild(tbody.lastChild);
+      drawChart();
+    }
+
+    function drawChart() {
+      const c = document.getElementById('chart');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      if (history.length < 2) return;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      history.forEach((p, i) => {
+        const x = (i / Math.max(1, history.length - 1)) * (c.width - 40) + 20;
+        const y = c.height - 20 - (Math.min(3.3, Math.max(0, p.voltage)) / 3.3) * (c.height - 40);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function ingestManual() {
+      try {
+        const data = JSON.parse(document.getElementById('jsonInput').value.trim());
+        pushReading(data);
+      } catch (e) {
+        alert('Invalid JSON payload');
+      }
+    }
+
+    function toggleSim() {
+      const btn = document.getElementById('simBtn');
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+        btn.textContent = 'Start Live Demo Stream';
+      } else {
+        btn.textContent = 'Stop Demo Stream';
+        simTimer = setInterval(() => {
+          const raw = Math.floor(1500 + Math.random() * 2300);
+          const voltage = Number(((raw / 4095) * 3.3).toFixed(2));
+          pushReading({
+            device_id: 'esp32-node-01',
+            seq: demoSeq++,
+            uptime_ms: demoSeq * 3000,
+            raw,
+            voltage,
+            rssi: -58 - Math.floor(Math.random() * 12),
+            alert: voltage >= 2.5
+          });
+        }, 1500);
+      }
+    }
+
+    function clearLog() {
+      history.length = 0;
+      document.getElementById('logBody').innerHTML = '';
+      drawChart();
+    }
+
+    // Seed one initial point
+    ingestManual();
+  </script>
+</body>
+</html>

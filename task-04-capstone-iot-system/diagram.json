@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "author": "UpStartInterns - Task 04 Capstone",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "pot1", "top": -130, "left": -40, "attrs": {} },
+    { "type": "wokwi-led", "id": "ledStatus", "top": -110, "left": 150, "attrs": { "color": "green" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "rStatus",
+      "top": -40,
+      "left": 140,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    },
+    { "type": "wokwi-led", "id": "ledAlert", "top": -110, "left": 220, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "rAlert",
+      "top": -40,
+      "left": 210,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    }
+  ],
+  "connections": [
+    [ "pot1:VCC", "esp:3V3", "red", [ "v20", "h-20" ] ],
+    [ "pot1:SIG", "esp:D34", "blue", [ "v30", "h-30" ] ],
+    [ "pot1:GND", "esp:GND.1", "black", [ "v40", "h120" ] ],
+    [ "esp:D13", "rStatus:1", "green", [ "h-20", "v-60" ] ],
+    [ "rStatus:2", "ledStatus:A", "green", [ "v-10" ] ],
+    [ "ledStatus:C", "esp:GND.2", "black", [ "v90", "h-40" ] ],
+    [ "esp:D12", "rAlert:1", "red", [ "h-30", "v-50" ] ],
+    [ "rAlert:2", "ledAlert:A", "red", [ "v-10" ] ],
+    [ "ledAlert:C", "esp:GND.2", "black", [ "v100", "h-110" ] ]
+  ],
+  "dependencies": {}
+}
