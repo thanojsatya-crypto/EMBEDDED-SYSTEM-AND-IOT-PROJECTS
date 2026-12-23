@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "author": "UpStartInterns - Task 01",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic1", "top": -170, "left": 50, "attrs": {} },
+    { "type": "wokwi-led", "id": "led1", "top": -100, "left": 300, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -30,
+      "left": 290,
+      "rotate": 90,
+      "attrs": { "value": "220" }
+    }
+  ],
+  "connections": [
+    [ "ultrasonic1:VCC", "uno:5V", "red", [ "v20", "h-30" ] ],
+    [ "ultrasonic1:GND", "uno:GND.1", "black", [ "v30", "h-10" ] ],
+    [ "ultrasonic1:TRIG", "uno:9", "green", [ "v40", "h40" ] ],
+    [ "ultrasonic1:ECHO", "uno:10", "blue", [ "v50", "h30" ] ],
+    [ "uno:13", "r1:1", "orange", [ "v-20", "h140" ] ],
+    [ "r1:2", "led1:A", "orange", [ "v-10" ] ],
+    [ "led1:C", "uno:GND.2", "black", [ "v120", "h-170" ] ]
+  ],
+  "dependencies": {}
+}

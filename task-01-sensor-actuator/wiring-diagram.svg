@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="760" height="420" fill="#f8fafc" rx="12" />
+  <text x="380" y="34" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a">Wiring Diagram — Arduino Uno + HC-SR04 + LED</text>
+
+  <!-- HC-SR04 Ultrasonic Sensor -->
+  <rect x="60" y="75" width="210" height="130" rx="10" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2" />
+  <circle cx="115" cy="125" r="28" fill="#cbd5e1" stroke="#475569" stroke-width="3" />
+  <circle cx="215" cy="125" r="28" fill="#cbd5e1" stroke="#475569" stroke-width="3" />
+  <text x="165" y="175" text-anchor="middle" font-size="13" font-weight="bold" fill="#ffffff">HC-SR04 Ultrasonic</text>
+  <!-- Pins -->
+  <text x="100" y="198" font-size="11" fill="#fef08a" text-anchor="middle">VCC</text>
+  <text x="143" y="198" font-size="11" fill="#fef08a" text-anchor="middle">TRIG</text>
+  <text x="186" y="198" font-size="11" fill="#fef08a" text-anchor="middle">ECHO</text>
+  <text x="230" y="198" font-size="11" fill="#fef08a" text-anchor="middle">GND</text>
+
+  <!-- Arduino Uno -->
+  <rect x="240" y="255" width="280" height="135" rx="10" fill="#0f766e" stroke="#115e59" stroke-width="2" />
+  <text x="380" y="328" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">Arduino Uno</text>
+  <!-- Arduino Pin Labels -->
+  <text x="275" y="275" font-size="11" fill="#e2e8f0" text-anchor="middle">5V</text>
+  <text x="320" y="275" font-size="11" fill="#e2e8f0" text-anchor="middle">GND</text>
+  <text x="370" y="275" font-size="11" fill="#e2e8f0" text-anchor="middle">D9</text>
+  <text x="415" y="275" font-size="11" fill="#e2e8f0" text-anchor="middle">D10</text>
+  <text x="475" y="275" font-size="11" fill="#e2e8f0" text-anchor="middle">D13</text>
+
+  <!-- Resistor & LED -->
+  <rect x="565" y="155" width="75" height="26" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+  <text x="602" y="172" text-anchor="middle" font-size="11" font-weight="bold" fill="#78350f">220 Ω</text>
+
+  <circle cx="660" cy="110" r="22" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
+  <text x="660" y="114" text-anchor="middle" font-size="12" font-weight="bold" fill="#ffffff">LED</text>
+  <text x="638" y="146" font-size="10" fill="#334155">Anode (+)</text>
+  <text x="682" y="146" font-size="10" fill="#334155">Cathode (-)</text>
+
+  <!-- Wires: HC-SR04 to Arduino -->
+  <!-- VCC -> 5V (Red) -->
+  <polyline points="100,205 100,235 275,235 275,255" fill="none" stroke="#dc2626" stroke-width="3" />
+  <!-- TRIG -> D9 (Green) -->
+  <polyline points="143,205 143,225 370,225 370,255" fill="none" stroke="#16a34a" stroke-width="3" />
+  <!-- ECHO -> D10 (Blue) -->
+  <polyline points="186,205 186,215 415,215 415,255" fill="none" stroke="#2563eb" stroke-width="3" />
+  <!-- GND -> GND (Black) -->
+  <polyline points="230,205 230,245 320,245 320,255" fill="none" stroke="#0f172a" stroke-width="3" />
+
+  <!-- Wires: Arduino D13 -> Resistor -> LED -> GND -->
+  <!-- D13 -> Resistor (Orange) -->
+  <polyline points="475,255 475,168 565,168" fill="none" stroke="#ea580c" stroke-width="3" />
+  <!-- Resistor -> LED Anode (Orange) -->
+  <polyline points="640,168 650,168 650,132" fill="none" stroke="#ea580c" stroke-width="3" />
+  <!-- LED Cathode -> GND (Black) -->
+  <polyline points="670,132 670,295 320,295 320,255" fill="none" stroke="#0f172a" stroke-width="3" stroke-dasharray="6,3" />
+</svg>
